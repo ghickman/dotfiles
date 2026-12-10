@@ -567,7 +567,13 @@ augroup ft_python
     au Filetype python nnoremap <leader>id oimport ipdb;ipdb.set_trace()<esc>
 
     au BufWritePre *.py lua vim.lsp.buf.format()
-    au BufWritePre *.py lua vim.lsp.buf.execute_command({ command = 'ruff.applyOrganizeImports', arguments = { { uri = vim.uri_from_bufnr(0), version = 1 } } })
+    au BufWritePre *.py lua
+        \ for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0, name = 'ruff' })) do
+        \   client:request_sync('workspace/executeCommand', {
+        \     command = 'ruff.applyOrganizeImports',
+        \     arguments = { { uri = vim.uri_from_bufnr(0), version = 1 } },
+        \   }, 1000, 0)
+        \ end
 augroup END
 
 " }}}
