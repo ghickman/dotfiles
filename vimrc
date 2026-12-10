@@ -352,10 +352,18 @@ nnoremap <leader>sv :source $MYVIMRC<cr>
 " Diagnostics ------------------------------------------------------------ {{{
 lua <<EOF
 vim.diagnostic.config({
-  jump = { float = true },
   float = {
     border = 'rounded',  -- Set a rounded border
     header = '',         -- remove the "Diagnostics:" header
+  },
+  jump = {
+    on_jump = function(_, bufnr)
+      vim.diagnostic.open_float {
+        bufnr = bufnr,
+        scope = 'cursor',
+        focus = false,
+      }
+    end,
   },
 })
 
